@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, Search } from "lucide-react";
+import { Search } from "lucide-react";
+import NotificationBell from "@/src/features/notifications/NotificationBell";
 import { useCurrentUser } from "@/src/components/providers/CurrentUserProvider";
 
 function getGreeting() {
@@ -58,14 +59,7 @@ export default function Header() {
         </form>
 
         {/* Notifications */}
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/80 transition-colors hover:bg-white/10"
-        >
-          <Bell size={20} />
-          <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-danger" />
-        </button>
+        <NotificationBell />
       </div>
     </header>
   );
