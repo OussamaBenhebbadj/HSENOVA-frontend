@@ -13,6 +13,7 @@ import {
   LogOut,
   HelpCircle,
 } from "lucide-react";
+import { clearToken } from "@/src/lib/api";
 
 const workspaceLinks = [
   { label: "Users", href: "/company-admin/users", icon: Users },
@@ -31,12 +32,14 @@ export default function Sidebar() {
   const router = useRouter();
 
   function handleLogout() {
-    localStorage.removeItem("token");
+    clearToken();
     router.push("/login");
   }
 
+  // Le lien reste actif sur les sous-pages (ex. /company-admin/users/12)
   function isActive(href: string) {
-    return pathname === href;
+    if (href === "/company-admin") return pathname === href;
+    return pathname === href || pathname.startsWith(`${href}/`);
   }
 
   return (

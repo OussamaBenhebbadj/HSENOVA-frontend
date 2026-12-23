@@ -1,30 +1,14 @@
-
-import {
-  Users,
-  Mail,
-  Shield,
-  Network,
-  MapPin,
-} from "lucide-react";
-
+import { Mail, MapPin, Network, Shield, Users } from "lucide-react";
 import StatCard from "./../StatCard";
+import type { DashboardStats } from "@/src/features/dashboard/api";
 
-export interface DashboardStats {
-  totalUsers: number;
-  activeUsers: number;
-  pendingInvitations: number;
-  activeRoles: number;
-  totalDepartments: number;
-  totalSites: number;
-}
+export type { DashboardStats };
 
 interface StatsCardsProps {
   stats: DashboardStats;
 }
 
-export default function StatsCards({
-  stats,
-}: StatsCardsProps) {
+export default function StatsCards({ stats }: StatsCardsProps) {
   const cards = [
     {
       title: "Total users",
@@ -32,7 +16,7 @@ export default function StatsCards({
       icon: Users,
       iconColor: "#FF7300",
       iconBackground: "#47250F",
-      subtitle: "Users in your company",
+      subtitle: `+${stats.newUsersThisMonth} this month`,
     },
     {
       title: "Pending invitation",
@@ -71,10 +55,7 @@ export default function StatsCards({
   return (
     <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       {cards.map((card) => (
-        <StatCard
-          key={card.title}
-          {...card}
-        />
+        <StatCard key={card.title} {...card} />
       ))}
     </section>
   );
