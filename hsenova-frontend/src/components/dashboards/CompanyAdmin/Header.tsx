@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Bell, Search } from "lucide-react";
 import { useCurrentUser } from "@/src/components/providers/CurrentUserProvider";
 
@@ -13,7 +14,15 @@ function getGreeting() {
 
 export default function Header() {
   const { user, loading } = useCurrentUser();
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
+
+  // Entrée : ouvre la liste des utilisateurs filtrée
+  function handleSearch(e: React.FormEvent) {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    router.push(q ? `/company-admin/users?search=${encodeURIComponent(q)}` : "/company-admin/users");
+  }
   // Heure locale du navigateur (peut différer du rendu serveur)
   const greeting = getGreeting();
 
@@ -32,7 +41,11 @@ export default function Header() {
       {/* Header actions */}
       <div className="flex items-center gap-3">
         {/* Search */}
-        <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border border-white/80 px-3 sm:w-72 sm:flex-none">
+        <form
+          onSubmit={handleSearch}
+          role="search"
+          className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border border-white/80 px-3 sm:w-72 sm:flex-none"
+        >
           <Search size={18} className="shrink-0 text-white" />
           <input
             type="search"
@@ -42,7 +55,7 @@ export default function Header() {
             aria-label="Search users and roles"
             className="w-full min-w-0 bg-transparent font-secondary text-sm text-white outline-none placeholder:text-white/80"
           />
-        </div>
+        </form>
 
         {/* Notifications */}
         <button
