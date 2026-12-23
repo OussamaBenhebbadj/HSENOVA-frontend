@@ -1,6 +1,126 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
-export async function signup(data: {
+const TOKEN_KEY = "token";
+
+/** Erreur renvoyée par l'API (message lisible + détails de validation éventuels) */
+export class ApiError extends Error {
+  status: number;
+  errors?: string[];
+
+  constructor(message: string, status: number, errors?: string[]) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.errors = errors;
+  }
+}
+
+export function getToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setToken(token: string) {
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+export function clearToken() {
+  localStorage.removeItem(TOKEN_KEY);
+}
+
+type QueryValue = string | number | boolean | null | undefined;
+
+interface RequestOptions {
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  body?: unknown;
+  query?: Record<string, QueryValue>;
+  /** false pour les routes publiques (login, inscription, invitation) */
+  auth?: boolean;
+}
+
+function buildUrl(path: string, query?: Record<string, QueryValue>) {
+  const url = new URL(`${API_URL}${path}`);
+  if (query) {
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== undefined && value !== null && value !== "") {
+        url.searchParams.set(key, String(value));
+      }
+    }
+  }
+  return url.toString();
+}
+
+/**
+ * Appel générique à l'API backend.
+ * - ajoute le token JWT
+ * - lève une ApiError avec le message du backend
+ * - redirige vers /login si la session a expiré (401)
+ */
+export async function apiRequest<T>(
+  path: string,
+  { method = "GET", body, query, auth = true }: RequestOptions = {}
+): Promise<T> {
+  const headers: Record<string, string> = {};
+
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+
+  if (auth) {
+    const token = getToken();
+    if (!token) {
+      redirectToLogin();
+      throw new ApiError("Utilisateur non connecté.", 401);
+    }
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(buildUrl(path, query), {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError("Impossible de joindre le serveur. Vérifiez que l'API est démarrée.", 0);
+  }
+
+  const data = response.status === 204 ? null : await response.json().catch(() => null);
+
+  if (!response.ok) {
+    if (response.status === 401 && auth) {
+      clearToken();
+      redirectToLogin();
+    }
+    throw new ApiError(
+      data?.message || "Une erreur est survenue.",
+      response.status,
+      data?.errors
+    );
+  }
+
+  return data as T;
+}
+
+function redirectToLogin() {
+  if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+    window.location.href = "/login";
+  }
+}
+
+/** Message affichable à partir d'une erreur inconnue */
+export function errorMessage(err: unknown, fallback = "Une erreur est survenue."): string {
+  if (err instanceof ApiError && err.errors?.length) {
+    return `${err.message} ${err.errors.join(" ")}`;
+  }
+  return err instanceof Error ? err.message : fallback;
+}
+
+/* ------------------------------------------------------------------ */
+/* Authentification                                                    */
+/* ------------------------------------------------------------------ */
+
+export interface SignupPayload {
   fullName: string;
   email: string;
   password: string;
@@ -9,26 +129,35 @@ export async function signup(data: {
   companySize: string;
   industry: string;
   agreeToTerms: boolean;
-}) {
-  const res = await fetch(`${API_URL}/auth/register`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  const result = await res.json();
-  if (!res.ok) throw new Error(result.message || "Erreur lors de l'inscription.");
-  return result;
 }
 
-export async function login(data: { email: string; password: string }) {
-  const res = await fetch(`${API_URL}/auth/login`, {
+export function signup(data: SignupPayload) {
+  return apiRequest<{ message: string }>("/auth/register", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
+    body: data,
+    auth: false,
   });
-  const result = await res.json();
-  if (!res.ok) throw new Error(result.message || "Erreur lors de la connexion.");
-  return result;
+}
+
+export interface LoginResponse {
+  message: string;
+  token: string;
+  user: {
+    id: number;
+    email: string;
+    firstName: string;
+    lastName: string;
+    companyId: number | null;
+    role: string;
+  };
+}
+
+export function login(data: { email: string; password: string }) {
+  return apiRequest<LoginResponse>("/auth/login", {
+    method: "POST",
+    body: data,
+    auth: false,
+  });
 }
 
 export interface CurrentUser {
@@ -42,62 +171,6 @@ export interface CurrentUser {
 }
 
 export async function getCurrentUser(): Promise<CurrentUser> {
-  const token = localStorage.getItem("token");
-
-  if (!token) {
-    throw new Error("Utilisateur non connecté.");
-  }
-
-  const response = await fetch(
-    `${API_URL}/auth/me`,
-    {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      cache: "no-store",
-    }
-  );
-
-  if (!response.ok) {
-    throw new Error("Impossible de récupérer le profil.");
-  }
-
-  const data: { user: CurrentUser } = await response.json();
-
+  const data = await apiRequest<{ user: CurrentUser }>("/auth/me");
   return data.user;
-}
-
-import type {
-  DashboardStats,
-} from "@/src/components/dashboards/CompanyAdmin/StatsCards";
-
-export async function getDashboardStats(): Promise<DashboardStats> {
-  const token = localStorage.getItem("token");
-
-  if (!token) {
-    throw new Error("Utilisateur non connecté.");
-  }
-
-  const response = await fetch(
-    `${API_URL}/company-admin/dashboard/stats`,
-    {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      cache: "no-store",
-    }
-  );
-
-  if (!response.ok) {
-    throw new Error(
-      "Impossible de récupérer les statistiques."
-    );
-  }
-
-  const data: { stats: DashboardStats } =
-    await response.json();
-
-  return data.stats;
 }
