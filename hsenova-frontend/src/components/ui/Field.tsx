@@ -58,7 +58,7 @@ export function Checkbox({ checked, onChange, label, disabled, className }: Chec
   return (
     <label
       className={cn(
-        "inline-flex cursor-pointer items-center gap-3 select-none",
+        "relative inline-flex cursor-pointer items-center gap-3 select-none",
         disabled && "cursor-not-allowed opacity-60",
         className
       )}
