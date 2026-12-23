@@ -51,6 +51,20 @@ export function describeActivity(activity: Activity, currentUserId?: number) {
       return `${actor} deleted department ${target}`;
     case "site.created":
       return `${actor} created site ${target}`;
+    case "site.updated":
+      return `${actor} updated site ${target}`;
+    case "site.deactivated":
+      return `${actor} deactivated site ${target}`;
+    case "site.activated":
+      return `${actor} reactivated site ${target}`;
+    case "site.deleted":
+      return `${actor} deleted site ${target}`;
+    case "zone.created":
+      return `${actor} added zone ${target}${m.site ? ` to ${m.site}` : ""}`;
+    case "zone.updated":
+      return `${actor} updated zone ${target}${m.site ? ` (${m.site})` : ""}`;
+    case "zone.deleted":
+      return `${actor} deleted zone ${target}${m.site ? ` from ${m.site}` : ""}`;
     default:
       return `${actor} · ${activity.action}`;
   }
