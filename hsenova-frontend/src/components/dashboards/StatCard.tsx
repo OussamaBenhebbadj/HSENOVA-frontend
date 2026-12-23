@@ -19,7 +19,7 @@ export default function StatCard({
   subtitle,
 }: StatCardProps) {
   return (
-    <div className="flex min-h-[105px] w-[200px] ml-6 flex-col justify-between rounded-2xl border border-[#FF7300]/40 bg-[#09131D] p-3">
+    <div className="flex min-h-[120px] w-full flex-col justify-between rounded-2xl border border-[#FF7300]/40 bg-[#09131D] p-4">
       {/* Icon + Title */}
       <div className="flex items-center gap-5">
         <div
@@ -40,7 +40,7 @@ export default function StatCard({
 
       {/* Value */}
       <div className="mt-2">
-        <p className="text-[16px] font-semibold leading-none text-white">
+        <p className="text-[22px] font-semibold leading-none text-white">
           {value.toLocaleString()}
         </p>
 

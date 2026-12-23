@@ -1,0 +1,57 @@
+import { fullName } from "@/src/lib/format";
+import type { Activity } from "./types";
+
+/**
+ * Phrase lisible pour une entrée du journal :
+ * "You invited paul@acme.com", "Karim Haddad updated role Auditor"...
+ */
+export function describeActivity(activity: Activity, currentUserId?: number) {
+  const m = activity.metadata as Record<string, string | undefined>;
+  const actor =
+    activity.actor && activity.actor.id === currentUserId
+      ? "You"
+      : activity.actor
+        ? fullName(activity.actor.firstName, activity.actor.lastName)
+        : "Someone";
+
+  const target = m.name || m.email || "";
+
+  switch (activity.action) {
+    case "company.created":
+      return `${actor} created the workspace`;
+    case "company.updated":
+      return `${actor} updated the company profile`;
+    case "user.invited":
+      return `${actor} invited ${target}`;
+    case "invitation.resent":
+      return `${actor} resent the invitation to ${target}`;
+    case "invitation.revoked":
+      return `${actor} revoked the invitation of ${target}`;
+    case "invitation.accepted":
+      return `${target || actor} joined the workspace`;
+    case "user.updated":
+      return `${actor} updated ${target}`;
+    case "user.deactivated":
+      return `${actor} suspended ${target || "a user"}`;
+    case "user.activated":
+      return `${actor} reactivated ${target || "a user"}`;
+    case "role.created":
+      return `${actor} created role ${target}`;
+    case "role.updated":
+      return `${actor} updated role ${target}`;
+    case "role.permissions_updated":
+      return `${actor} changed permissions of ${target}`;
+    case "role.deleted":
+      return `${actor} deleted role ${target}`;
+    case "department.created":
+      return `${actor} created department ${target}`;
+    case "department.updated":
+      return `${actor} updated department ${target}`;
+    case "department.deleted":
+      return `${actor} deleted department ${target}`;
+    case "site.created":
+      return `${actor} created site ${target}`;
+    default:
+      return `${actor} · ${activity.action}`;
+  }
+}
