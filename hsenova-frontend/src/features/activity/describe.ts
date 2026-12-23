@@ -21,6 +21,10 @@ export function describeActivity(activity: Activity, currentUserId?: number) {
       return `${actor} created the workspace`;
     case "company.updated":
       return `${actor} updated the company profile`;
+    case "settings.updated":
+      return `${actor} updated the workspace settings`;
+    case "account.password_changed":
+      return `${actor} changed ${actor === "You" ? "your" : "their"} password`;
     case "user.invited":
       return `${actor} invited ${target}`;
     case "invitation.resent":
