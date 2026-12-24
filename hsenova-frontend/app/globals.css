@@ -66,3 +66,6 @@ body {
   color: var(--white);
   font-family: var(--font-primary), sans-serif;
 }
+html {
+  scroll-behavior: smooth;
+}
