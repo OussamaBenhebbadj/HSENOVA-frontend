@@ -8,6 +8,8 @@ interface StatCardProps {
   iconColor: string;
   iconBackground: string;
   subtitle: string;
+  /** Couleur de la valeur et du sous-titre (ex. rouge pour "Due today") */
+  accentColor?: string;
 }
 
 export default function StatCard({
@@ -17,6 +19,7 @@ export default function StatCard({
   iconColor,
   iconBackground,
   subtitle,
+  accentColor,
 }: StatCardProps) {
   return (
     <div className="flex min-h-[120px] w-full flex-col justify-between rounded-2xl border border-[#FF7300]/40 bg-[#09131D] p-4">
@@ -40,11 +43,11 @@ export default function StatCard({
 
       {/* Value */}
       <div className="mt-2">
-        <p className="text-[22px] font-semibold leading-none text-white">
+        <p className="text-[22px] font-semibold leading-none text-white" style={accentColor ? { color: accentColor } : undefined}>
           {value.toLocaleString()}
         </p>
 
-        <p className="mt-2 text-[11px] leading-tight text-[#D1D5DB]">
+        <p className="mt-2 text-[11px] leading-tight text-[#D1D5DB]" style={accentColor ? { color: accentColor } : undefined}>
           {subtitle}
         </p>
       </div>

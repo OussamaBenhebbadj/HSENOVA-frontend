@@ -9,6 +9,8 @@ import {
   getNotifications,
   markAllNotificationsRead,
   markNotificationRead,
+  NOTIFICATIONS_EVENT,
+  notifyNotificationsChanged,
   type AppNotification,
 } from "./api";
 
@@ -38,9 +40,11 @@ export default function NotificationBell() {
     refresh();
     const timer = setInterval(refresh, REFRESH_EVERY_MS);
     window.addEventListener("focus", refresh);
+    window.addEventListener(NOTIFICATIONS_EVENT, refresh);
     return () => {
       clearInterval(timer);
       window.removeEventListener("focus", refresh);
+      window.removeEventListener(NOTIFICATIONS_EVENT, refresh);
     };
   }, [refresh]);
 
@@ -68,7 +72,7 @@ export default function NotificationBell() {
     if (!notification.readAt) {
       setItems((list) => list.map((n) => (n.id === notification.id ? { ...n, readAt: new Date().toISOString() } : n)));
       setUnread((n) => Math.max(0, n - 1));
-      markNotificationRead(notification.id).catch(() => undefined);
+      markNotificationRead(notification.id).then(notifyNotificationsChanged, () => undefined);
     }
     if (notification.link) {
       setOpen(false);
@@ -79,7 +83,7 @@ export default function NotificationBell() {
   async function markAll() {
     setItems((list) => list.map((n) => ({ ...n, readAt: n.readAt ?? new Date().toISOString() })));
     setUnread(0);
-    await markAllNotificationsRead().catch(() => refresh());
+    await markAllNotificationsRead().then(notifyNotificationsChanged, () => refresh());
   }
 
   return (

@@ -21,3 +21,9 @@ export function markNotificationRead(id: string) {
 export function markAllNotificationsRead() {
   return apiRequest<{ message: string; updated: number }>("/notifications/read-all", { method: "PATCH" });
 }
+
+/** Synchronise la cloche, la page Notifications et les compteurs après une lecture */
+export const NOTIFICATIONS_EVENT = "notifications:changed";
+export function notifyNotificationsChanged() {
+  window.dispatchEvent(new Event(NOTIFICATIONS_EVENT));
+}
