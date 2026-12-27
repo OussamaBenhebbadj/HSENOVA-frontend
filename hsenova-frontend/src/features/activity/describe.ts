@@ -23,6 +23,8 @@ export function describeActivity(activity: Activity, currentUserId?: number) {
       return `${actor} updated the company profile`;
     case "document.acknowledged":
       return `${actor} acknowledged ${target}${m.version ? ` (v${m.version})` : ""}`;
+    case "incident.reported":
+      return `${m.anonymous ? "An employee" : actor} reported ${m.reference ? `${m.reference} · ` : ""}${target}`;
     case "settings.updated":
       return `${actor} updated the workspace settings`;
     case "account.password_changed":

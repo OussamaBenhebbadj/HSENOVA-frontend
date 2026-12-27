@@ -1,18 +1,12 @@
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
-import Badge, { type BadgeTone } from "@/src/components/ui/Badge";
+import Badge from "@/src/components/ui/Badge";
 import Card from "@/src/components/ui/Card";
 import { timeAgo } from "@/src/lib/format";
-import type { EmployeeReport, IncidentStatus } from "../api";
+import type { EmployeeReport } from "../api";
+import { REPORT_STATUS as STATUS } from "../reports/labels";
 
-// Statuts des incidents tels que l'employé les voit
-const STATUS: Record<IncidentStatus, { label: string; tone: BadgeTone }> = {
-  reported: { label: "Submitted", tone: "neutral" },
-  under_investigation: { label: "Investigating", tone: "info" },
-  action_required: { label: "Action in progress", tone: "warning" },
-  closed: { label: "Resolved", tone: "success" },
-  rejected: { label: "Closed", tone: "neutral" },
-};
+
 
 export default function RecentReportsCard({ reports }: { reports: EmployeeReport[] }) {
   return (
@@ -31,7 +25,8 @@ export default function RecentReportsCard({ reports }: { reports: EmployeeReport
           {reports.map((report) => {
             const status = STATUS[report.status];
             return (
-              <li key={report.id} className="flex items-center gap-4 border-b border-white/15 py-4 last:border-0">
+              <li key={report.id} className="border-b border-white/15 last:border-0">
+                <Link href={`/employee/reports/${report.id}`} className="flex items-center gap-4 py-4 hover:opacity-80">
                 <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#3E3710]">
                   <TriangleAlert size={26} className="fill-[#FFD600] text-[#3E3710]" />
                 </span>
@@ -44,6 +39,7 @@ export default function RecentReportsCard({ reports }: { reports: EmployeeReport
                 <Badge tone={status.tone} dot className="px-3 py-1 text-sm">
                   {status.label}
                 </Badge>
+                </Link>
               </li>
             );
           })}
